@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --font-khmer: var(--font-kantumruy), "Noto Sans Khmer", "Khmer OS", system-ui, sans-serif;
+  --font-emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+
+  --animate-float: float 3s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply font-khmer min-h-dvh text-slate-800 antialiased select-none;
+    background:
+      radial-gradient(circle at 15% 10%, #fff7d6 0, transparent 40%),
+      radial-gradient(circle at 90% 20%, #dff4ff 0, transparent 45%),
+      linear-gradient(180deg, #e0f2fe 0%, #fef9c3 100%);
+    background-attachment: fixed;
+  }
+  /* Khmer stacks subscripts below the baseline; give glyphs room so they never clip. */
+  .khmer-glyph {
+    line-height: 1.35;
+    padding-bottom: 0.08em;
+  }
+  .emoji {
+    font-family: var(--font-emoji);
+    line-height: 1;
+  }
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 4px solid #f59e0b;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility card {
+  @apply rounded-3xl bg-white/90 shadow-[0_6px_0_rgba(15,23,42,0.08),0_12px_24px_rgba(15,23,42,0.08)] ring-1 ring-black/5;
+}
+
+@utility btn-chunky {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-xl font-bold text-white
+    shadow-[0_5px_0_rgba(0,0,0,0.2)] transition active:translate-y-1 active:shadow-[0_1px_0_rgba(0,0,0,0.2)];
+}
