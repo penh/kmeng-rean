@@ -77,6 +77,16 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
 }
 
 export const hasKhmerVoice = () => khmerVoice !== null;
+
+export type VoiceStatus = "ok" | "muted" | "unavailable";
+
+/** Whether these clips can actually be heard: a recorded file or a Khmer TTS voice for each part. */
+export function voiceStatus(parts: Speech | readonly Speech[]): VoiceStatus {
+  if (!useProgress.getState().settings.voice) return "muted";
+  const list = Array.isArray(parts) ? parts : [parts as Speech];
+  const playable = list.some((p) => (p.audio && AUDIO_FILES[p.audio]) || khmerVoice);
+  return playable ? "ok" : "unavailable";
+}
 export const recordedClipCount = () => Object.keys(AUDIO_FILES).length;
 
 function speakTts(text: string, rate: number): Promise<void> {

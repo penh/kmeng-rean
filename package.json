@@ -14,7 +14,10 @@
     "build": "next build",
     "preview": "npx serve out",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audio:export": "tsx scripts/export-speech.ts",
+    "audio:generate": "npm run audio:export && .venv/bin/python scripts/gen-audio.py && npm run audio:manifest",
+    "audio:voxcpm": "npm run audio:export && .venv/bin/python scripts/gen-audio-voxcpm.py && npm run audio:manifest"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
@@ -32,6 +35,7 @@
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

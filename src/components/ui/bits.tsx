@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
-import { say } from "@/lib/audio";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { say, voiceStatus } from "@/lib/audio";
+import { sfx } from "@/lib/sfx";
 import type { Speech } from "@/lib/types";
 import { useProgress } from "@/store/progress";
 
@@ -68,17 +70,48 @@ export function VoiceToggle() {
 
 /** Instruction bar: shows what to do and lets the child hear it again. */
 export function PromptBar({ prompt }: { prompt: readonly Speech[] }) {
+  const [hint, setHint] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  function replay() {
+    const status = voiceStatus(prompt);
+    if (status === "ok") {
+      void say(prompt);
+      return;
+    }
+    // Never fail silently: tell the child (and the grown-up nearby) why nothing is heard.
+    sfx.tap();
+    setHint(status === "muted" ? "សំឡេងត្រូវបានបិទ — ចុច 🔇 ខាងលើដើម្បីបើក" : "ឧបករណ៍នេះមិនទាន់មានសំឡេងខ្មែរ");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setHint(null), 2500);
+  }
+
   return (
-    <button
-      type="button"
-      onClick={() => void say(prompt)}
-      className="card mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 text-left active:scale-[0.99]"
-      aria-label={`ស្តាប់ម្តងទៀត: ${prompt.map((p) => p.text).join(" ")}`}
-    >
-      <span className="emoji grid size-12 shrink-0 place-items-center rounded-full bg-amber-300 text-2xl shadow-[0_3px_0_#d97706]">
-        🔊
-      </span>
-      <span className="khmer-glyph text-2xl font-bold sm:text-3xl">{prompt.map((p) => p.text).join(" ")}</span>
-    </button>
+    <div className="relative mx-auto w-full max-w-2xl">
+      <button
+        type="button"
+        onClick={replay}
+        className="card flex w-full items-center gap-3 px-4 py-3 text-left active:scale-[0.99]"
+        aria-label={`ស្តាប់ម្តងទៀត: ${prompt.map((p) => p.text).join(" ")}`}
+      >
+        <span className="emoji grid size-12 shrink-0 place-items-center rounded-full bg-amber-300 text-2xl shadow-[0_3px_0_#d97706]">
+          🔊
+        </span>
+        <span className="khmer-glyph text-2xl font-bold sm:text-3xl">{prompt.map((p) => p.text).join(" ")}</span>
+      </button>
+      <AnimatePresence>
+        {hint && (
+          <motion.p
+            aria-live="polite"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            className="absolute top-full left-4 z-20 mt-2 rounded-xl bg-slate-800 px-3 py-1.5 text-base text-white shadow-lg"
+          >
+            {hint}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

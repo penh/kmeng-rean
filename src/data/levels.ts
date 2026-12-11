@@ -331,7 +331,7 @@ const trafficWorld = (): World =>
             id: `${q.id}-${i}`,
             visual: { kind: "emoji", emoji: o.emoji },
             label: o.label,
-            speak: [{ text: o.label }],
+            speak: [{ text: o.label, audio: `traffic/safety-${q.id}-${i}` }],
           }));
           const answer = options[q.options.findIndex((o) => o.correct)]!;
           return makePick({

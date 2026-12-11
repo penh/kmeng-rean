@@ -36,7 +36,35 @@ Every instruction is spoken. For each clip the app:
 2. otherwise uses the device's **Khmer text-to-speech** voice, if it has one;
 3. otherwise stays silent. The text is always shown on screen.
 
-Most devices have no Khmer TTS voice, so **recording a native speaker is strongly recommended.** Drop files into `public/audio/` using the keys below. `npm run dev` and `npm run build` pick them up automatically through `scripts/gen-audio-manifest.mjs`. The Parents page shows how many clips were found.
+Most devices have no Khmer TTS voice, so the app ships with **generated clips** in `public/audio/`:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install edge-tts   # once
+npm run audio:generate    # makes any missing clips (km-KH-SreymomNeural voice)
+.venv/bin/python scripts/gen-audio.py --force --voice km-KH-PisethNeural   # redo generated clips with the male voice
+```
+
+`audio:generate` collects every phrase from the level data into `scripts/speech.json`, then generates only the files that are missing, so a real recording is never overwritten. It uses the free endpoint behind Microsoft Edge's "Read aloud", not an official API, so it may stop working; the saved files keep working offline.
+
+Known limits of the Edge voice: single letters come out very short, and **ឌ cannot be spoken at all** (it is skipped).
+
+### VoxCPM2 voice (current clips)
+
+The clips in `public/audio/` were generated with [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (Apache-2.0, supports Khmer) through the public Hugging Face Space `openbmb/VoxCPM-Demo`:
+
+```bash
+.venv/bin/pip install gradio_client     # once
+npm run audio:voxcpm                     # resumable; ~20–40 s per clip on the shared Space
+HF_TOKEN=hf_xxx npm run audio:voxcpm     # optional free token → higher GPU quota
+.venv/bin/python scripts/gen-audio-voxcpm.py --only letters/ka --redo   # redo one clip you don't like
+```
+
+- Every clip clones `scripts/voice-ref.wav`, so the whole app keeps one voice. Delete that file to design a new voice.
+- Clips are trimmed automatically: silence, plus any stray sound after a long pause in single words.
+- It replaces Edge-made clips, skips clips it already made (`public/audio/.voxcpm.json`), and never overwrites hand-made recordings.
+- The previous Edge clips are backed up in `audio-backup-edge/`.
+
+**Recording a native speaker is still the best option** for a children's app, at least for the 33 letters. Drop the files in and they take priority. Drop files into `public/audio/` using the keys below. `npm run dev` and `npm run build` pick them up automatically through `scripts/gen-audio-manifest.mjs`. The Parents page shows how many clips were found.
 
 | Folder | Keys | Source of the text |
 |---|---|---|
